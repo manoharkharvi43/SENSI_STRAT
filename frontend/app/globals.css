@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 84% 4.9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+
+    /* Trading specific colors */
+    --bullish: 142 71% 45%;
+    --bearish: 0 84% 60%;
+    --neutral: 45 93% 47%;
+    --high: 0 84% 60%;
+    --medium: 45 93% 47%;
+    --low: 142 71% 45%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 84% 4.9%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 94.1%;
+
+    /* Trading specific colors for dark mode */
+    --bullish: 142 71% 55%;
+    --bearish: 0 84% 70%;
+    --neutral: 45 93% 57%;
+    --high: 0 84% 70%;
+    --medium: 45 93% 57%;
+    --low: 142 71% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer components {
+  .trading-card {
+    @apply rounded-lg border bg-card text-card-foreground shadow-sm;
+  }
+
+  .signal-bullish {
+    @apply border-l-4 border-bullish bg-green-50 dark:bg-green-950/20;
+  }
+
+  .signal-bearish {
+    @apply border-l-4 border-bearish bg-red-50 dark:bg-red-950/20;
+  }
+
+  .signal-neutral {
+    @apply border-l-4 border-neutral bg-yellow-50 dark:bg-yellow-950/20;
+  }
+
+  .confidence-high {
+    @apply text-high font-semibold;
+  }
+
+  .confidence-medium {
+    @apply text-medium font-medium;
+  }
+
+  .confidence-low {
+    @apply text-low;
+  }
+}

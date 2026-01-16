@@ -1,0 +1,111 @@
+import express from 'express';
+import http from 'http';
+import { Server as SocketIOServer } from 'socket.io';
+import cors from 'cors';
+import helmet from 'helmet';
+import compression from 'compression';
+import dotenv from 'dotenv';
+import { logger } from './shared/utils/logger';
+import { MarketDataService } from './services/market-data/market-data.service';
+import { StrategyEngineService } from './services/strategy-engine/strategy-engine.service';
+import { RiskManagerService } from './services/risk-manager/risk-manager.service';
+import { SignalProcessorService } from './services/signal-processor/signal-processor.service';
+import { WebSocketHandler } from './websocket/websocket.handler';
+
+dotenv.config();
+
+const app = express();
+const server = http.createServer(app);
+const io = new SocketIOServer(server, {
+  cors: {
+    origin: process.env.FRONTEND_URL || "http://localhost:3000",
+    methods: ["GET", "POST"]
+  }
+});
+
+const PORT = process.env.PORT || 8000;
+
+app.use(helmet());
+app.use(compression());
+app.use(cors({
+  origin: process.env.FRONTEND_URL || "http://localhost:3000",
+  credentials: true
+}));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+const marketDataService = new MarketDataService();
+const strategyEngineService = new StrategyEngineService();
+const riskManagerService = new RiskManagerService();
+const signalProcessorService = new SignalProcessorService();
+
+const websocketHandler = new WebSocketHandler(
+  io,
+  marketDataService,
+  strategyEngineService,
+  riskManagerService,
+  signalProcessorService
+);
+
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    timestamp: new Date().toISOString(),
+    services: {
+      marketData: 'active',
+      strategyEngine: 'active',
+      riskManager: 'active',
+      signalProcessor: 'active'
+    }
+  });
+});
+
+app.get('/api/signals', async (req, res) => {
+  try {
+    const signals = await signalProcessorService.getActiveSignals();
+    res.json(signals);
+  } catch (error) {
+    logger.error('Error fetching signals:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+app.get('/api/market-regime', async (req, res) => {
+  try {
+    const regime = await strategyEngineService.getCurrentMarketRegime();
+    res.json(regime);
+  } catch (error) {
+    logger.error('Error fetching market regime:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+io.on('connection', (socket) => {
+  websocketHandler.handleConnection(socket);
+});
+
+async function startServices() {
+  try {
+    await marketDataService.initialize();
+    await strategyEngineService.initialize();
+    await riskManagerService.initialize();
+    await signalProcessorService.initialize();
+
+    logger.info('All services initialized successfully');
+  } catch (error) {
+    logger.error('Error initializing services:', error);
+    process.exit(1);
+  }
+}
+
+server.listen(PORT, async () => {
+  logger.info(`Server running on port ${PORT}`);
+  await startServices();
+});
+
+process.on('SIGTERM', () => {
+  logger.info('SIGTERM received, shutting down gracefully');
+  server.close(() => {
+    logger.info('Process terminated');
+  });
+});
